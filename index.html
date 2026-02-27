@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>API Status Checker By Golu Sarkar</title>
+<style>
+body{
+  background:#020617;
+  color:#e5e7eb;
+  font-family:Arial;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+.box{
+  background:#0f172a;
+  padding:25px;
+  width:400px;
+  border-radius:10px;
+  box-shadow:0 0 20px #000;
+}
+input{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:6px;
+  margin-bottom:10px;
+}
+button{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:6px;
+  background:#2563eb;
+  color:white;
+  font-size:16px;
+  cursor:pointer;
+}
+.result{
+  margin-top:15px;
+  text-align:center;
+  font-size:18px;
+  font-weight:bold;
+}
+.alive{color:#22c55e;}
+.dead{color:#ef4444;}
+</style>
+</head>
+<body>
+<div class="box">
+  <h2 align="center">API Status Checker</h2>
+  <input type="text" id="apiUrl" placeholder="Enter API URL">
+  <button onclick="checkAPI()">Check API</button>
+  <div id="result" class="result"></div>
+</div>
+
+<script>
+async function checkAPI(){
+  const url = document.getElementById("apiUrl").value;
+  const result = document.getElementById("result");
+
+  if(!url){
+    result.innerHTML="❗ Enter API URL";
+    result.className="result dead";
+    return;
+  }
+
+  result.innerHTML="⏳ Checking...";
+  result.className="result";
+
+  const res = await fetch("/check",{
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body:JSON.stringify({url})
+  });
+
+  const data = await res.json();
+
+  if(data.status === "alive"){
+    result.innerHTML = `🟢 API ALIVE<br>Status: ${data.http_code}<br>Time: ${data.response_time}`;
+    result.className="result alive";
+  }else{
+    result.innerHTML = `🔴 API DEAD<br>Status: ${data.http_code}`;
+    result.className="result dead";
+  }
+}
+</script>
+</body>
+</html>
